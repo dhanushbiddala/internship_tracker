@@ -1,0 +1,47 @@
+Tools Used:
+
+- ChatGPT 5.4
+
+Tasks Assisted:
+
+- applications/management/commands/seed_data.py
+
+	- Usage:
+		I used ChatGPT to generate a template for a Django BaseCommand in order to
+		generate seed data to populate the data before starting the app, that way
+		there were entries to edit for my demo and to run the report on.
+
+	- Modification:
+		I used the basic logic of how to structure a BaseCommand, but rewrote a most
+		of it to create random data, rather than hard coding the entries. I also
+		added a delete pass on the main Application table as well as all the lookup tables
+		to generate a clean database to not accumulate too much seed data whenever I ran the
+		command. I also wrapped the handle function in @transaction.atomic to fufill the
+		transaction requirement, that way if there was a failure during the generation of
+		the data it would roll back to the original state rather than only populating
+		part of the database. The final change I made was to enforce consistency, I added
+		a constraint to always pair Remote work modes with a remote location entry.
+
+	- Verification:
+		To verify the code I ran it multiple times to make sure I was getting only 50
+		entries showing up on my main page, I also made sure to check if the data was 
+		not accumulating if I ran the seed_data command multiple times before starting the
+		server. I also checked that the distribution in the reports wasn't the same each
+		time I ran to make sure it was random.
+
+- templates
+
+	- Usage:
+		As per the instructions I used ChatGPT in "Assisting with UI design or project
+		structure". I used it to create a HTML skeleton, used Bootstrap to handle the styling,
+		and added Django template tags for the forms to pull and display data from the database.
+	
+	- Modification:
+		I made sure that the template's filter form was correctly mapped with the backend
+		ApplicationFilter definitions, and also formatted the report breakdown to
+		correctly align with the data structure that was returned by the view.
+
+	- Verification:
+		To verify the code I made sure that the url tags matched the endpoints that I declared
+		in urls.py and made sure to east each page in the browser to make sure everything correctly
+		populated from the database, and that the numbers in the breakdown dynamically changed.

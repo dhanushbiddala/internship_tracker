@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="mb-3">Delete Application</h1>
+<p>Confirm deletion?</p>
+
+<ul class="list-group mb-3">
+    <li class="list-group-item"><strong>Company:</strong> {{ application.company }}</li>
+    <li class="list-group-item"><strong>Position:</strong> {{ application.position }}</li>
+    <li class="list-group-item"><strong>Location:</strong> {{ application.location }}</li>
+    <li class="list-group-item"><strong>Season:</strong> {{ application.season }}</li>
+    <li class="list-group-item"><strong>Status:</strong> {{ application.status }}</li>
+    <li class="list-group-item"><strong>Work Mode:</strong> {{ application.mode }}</li>
+</ul>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a href="{% url 'list_applications' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
