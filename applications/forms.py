@@ -69,17 +69,21 @@ class ApplicationForm(forms.ModelForm):
         self.fields['status'].queryset = self.fields['status'].queryset.order_by('status')
         self.fields['mode'].queryset = self.fields['mode'].queryset.order_by('mode')
 
-    def get_input(self, field, new_val):
+    def get_input(self, field, new_val, model_class, attr):
         old = self.cleaned_data.get(field)
-        new = (self.cleaned_data.get(new_val) or '').strip()
+
+        new = self.cleaned_data.get(new_val)
+        if new:
+            new = new.strip()
+        else:
+            new = ''
 
         if new:
-            return new
-
+            return model_class.objects.get_or_create(**{attr: new})[0]
         if old:
             return old
 
-        self.add_error(field, 'Choose an existing option or enter a new one.')
+        self.add_error(field, 'Invalid option')
         return None
 
     def clean_new_company(self):
@@ -140,9 +144,9 @@ class ApplicationForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
 
-        cleaned_data['company'] = self.get_input('company', 'new_company')
-        cleaned_data['position'] = self.get_input('position', 'new_position')
-        cleaned_data['season'] = self.get_input('season', 'new_season')
+        cleaned_data['company'] = self.get_input('company', 'new_company', Company, 'name')
+        cleaned_data['position'] = self.get_input('position', 'new_position', Position, 'position')
+        cleaned_data['season'] = self.get_input('season', 'new_season', Season, 'season')
 
         old_location = cleaned_data.get('location')
         new_location_city = (cleaned_data.get('new_location_city') or '').strip()
@@ -153,10 +157,7 @@ class ApplicationForm(forms.ModelForm):
             if not new_location_state:
                 self.add_error('new_location_state', 'Enter a state or region for the new location.')
             if new_location_city and new_location_state:
-                cleaned_data['location'] = {
-                    'city': new_location_city,
-                    'state': new_location_state
-                }
+                cleaned_data['location'] = Location.objects.get_or_create(city=new_location_city,state=new_location_state)[0]
         elif not old_location:
             self.add_error('location', 'Choose an existing option or enter a new one.')
 
@@ -169,35 +170,10 @@ class ApplicationForm(forms.ModelForm):
 
     def save(self, commit=True):
         application = super().save(commit=False)
-
-        company_value = self.cleaned_data['company']
-        position_value = self.cleaned_data['position']
-        location_value = self.cleaned_data['location']
-        season_value = self.cleaned_data['season']
-
-        if isinstance(company_value, str):
-            application.company = Company.objects.get_or_create(name=company_value)[0]
-        else:
-            application.company = company_value
-
-        if isinstance(position_value, str):
-            application.position = Position.objects.get_or_create(position=position_value)[0]
-        else:
-            application.position = position_value
-
-        if isinstance(season_value, str):
-            application.season = Season.objects.get_or_create(season=season_value)[0]
-        else:
-            application.season = season_value
-
-        if isinstance(location_value, dict):
-            application.location = Location.objects.get_or_create(
-                city=location_value['city'],
-                state=location_value['state']
-            )[0]
-        else:
-            application.location = location_value
-
+        application.company = self.cleaned_data['company']
+        application.position = self.cleaned_data['position']
+        application.location = self.cleaned_data['location']
+        application.season = self.cleaned_data['season']
         application.status = self.cleaned_data['status']
         application.mode = self.cleaned_data['mode']
 
